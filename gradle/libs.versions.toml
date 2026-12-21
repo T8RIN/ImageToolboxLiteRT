@@ -1,0 +1,23 @@
+[versions]
+androidMinSdk = "24"
+androidCompileSdk = "37"
+androidNdk = "28.1.13356709"
+androidCmake = "3.22.1"
+
+jvmTarget = "17"
+
+libVersion = "1.0.1"
+
+kotlin = "2.5.0"
+agp = "9.5.3"
+
+liteRt = "2.5.0"
+liteRtLm = "0.21.0"
+
+[libraries]
+litert-ynnpack = { module = "com.google.ai.edge.litert:litert-ynnpack", version.ref = "liteRt" }
+litert-lm = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "liteRtLm" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

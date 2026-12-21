@@ -1,8 +1,10 @@
 plugins {
-    id("com.android.library") version "9.5.3"
-    id("org.jetbrains.kotlin.android") version "2.5.0" apply false
-    id("maven-publish")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android) apply false
+    `maven-publish`
 }
+
+version = libs.versions.libVersion.get()
 
 val liteRtNative = configurations.create("liteRtNative") {
     isCanBeConsumed = false
@@ -24,11 +26,11 @@ tasks.configureEach {
 
 android {
     namespace = "com.t8rin.litert"
-    compileSdk = 37
-    ndkVersion = "28.1.13356709"
+    compileSdk = libs.versions.androidCompileSdk.get().toInt()
+    ndkVersion = libs.versions.androidNdk.get()
 
     defaultConfig {
-        minSdk = 24
+        minSdk = libs.versions.androidMinSdk.get().toInt()
         ndk.abiFilters += setOf("armeabi-v7a", "arm64-v8a", "x86_64")
         externalNativeBuild {
             cmake {
@@ -40,13 +42,14 @@ android {
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
+            version = libs.versions.androidCmake.get()
         }
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        val javaVersion = JavaVersion.toVersion(libs.versions.jvmTarget.get())
+        sourceCompatibility = javaVersion
+        targetCompatibility = javaVersion
     }
 
     publishing {
@@ -55,10 +58,10 @@ android {
 }
 
 dependencies {
-    val liteRt = "com.google.ai.edge.litert:litert-ynnpack:2.5.0"
-    liteRtNative(liteRt)
-    api(liteRt)
-    api("com.google.ai.edge.litertlm:litertlm-android:0.21.0")
+    liteRtNative(libs.litert.ynnpack)
+
+    api(libs.litert.ynnpack)
+    api(libs.litert.lm)
 }
 
 afterEvaluate {
