@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 // The LiteRT Android AAR exports the C API without its headers.
 extern "C" {
@@ -42,4 +43,36 @@ TfLiteTensor *TfLiteSignatureRunnerGetInputTensor(TfLiteSignatureRunner *, const
 const TfLiteTensor *TfLiteSignatureRunnerGetOutputTensor(const TfLiteSignatureRunner *, const char *);
 int TfLiteTensorCopyFromBuffer(TfLiteTensor *, const void *, size_t);
 int TfLiteTensorCopyToBuffer(const TfLiteTensor *, void *, size_t);
+
+struct TfLiteDelegate;
+// tflite/delegates/xnnpack/xnnpack_delegate.h, LiteRT 2.5.0
+struct TfLiteXNNPackDelegateOptions {
+    int32_t num_threads;
+    uint32_t runtime_flags;
+    uint32_t flags;
+    void *weights_cache;
+    bool handle_variable_ops;
+    const char *weight_cache_file_path;
+    int weight_cache_file_descriptor;
+    void *weight_cache_provider;
+    bool weight_cache_lock_memory;
+};
+TfLiteXNNPackDelegateOptions TfLiteXNNPackDelegateOptionsDefault();
+TfLiteDelegate *TfLiteXNNPackDelegateCreate(const TfLiteXNNPackDelegateOptions *);
+void TfLiteXNNPackDelegateDelete(TfLiteDelegate *);
+void TfLiteInterpreterOptionsAddDelegate(TfLiteInterpreterOptions *, TfLiteDelegate *);
+int TfLiteInterpreterResizeInputTensor(TfLiteInterpreter *, int, const int*, int);
+TfLiteTensor *TfLiteInterpreterGetInputTensor(const TfLiteInterpreter *, int);
+const TfLiteTensor *TfLiteInterpreterGetOutputTensor(const TfLiteInterpreter *, int);
+int TfLiteInterpreterAllocateTensors(TfLiteInterpreter *);
+int TfLiteInterpreterInvoke(TfLiteInterpreter *);
+
+int TfLiteInterpreterOptionsEnableCancellation(TfLiteInterpreterOptions *, bool);
+int TfLiteInterpreterCancel(const TfLiteInterpreter *);
+int TfLiteInterpreterGetInputTensorCount(const TfLiteInterpreter *);
+int TfLiteInterpreterGetOutputTensorCount(const TfLiteInterpreter *);
+int TfLiteTensorType(const TfLiteTensor *);
+int TfLiteTensorNumDims(const TfLiteTensor *);
+int TfLiteTensorDim(const TfLiteTensor *, int);
+void *TfLiteTensorData(const TfLiteTensor *);
 }
