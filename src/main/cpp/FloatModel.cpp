@@ -3,12 +3,15 @@
 #include <jni.h>
 #include "LiteRt.h"
 
+TfLiteOperator *createRifeWarp();
+
 namespace {
 using Shape = std::array<int, 4>;
 constexpr int float32 = 1;
 
 struct FloatModel {
     TfLiteModel *model = nullptr;
+    TfLiteOperator *warp = nullptr;
     TfLiteDelegate *delegate = nullptr;
     TfLiteInterpreter *interpreter = nullptr;
     Shape shape{};
@@ -21,9 +24,12 @@ struct FloatModel {
         config.num_threads = threads;
         delegate = TfLiteXNNPackDelegateCreate(&config);
         if (!delegate) return false;
+        warp = createRifeWarp();
+        if (!warp) return false;
         auto options = TfLiteInterpreterOptionsCreate();
         if (!options) return false;
         TfLiteInterpreterOptionsSetNumThreads(options, threads);
+        TfLiteInterpreterOptionsAddOperator(options, warp);
         TfLiteInterpreterOptionsAddDelegate(options, delegate);
         if (TfLiteInterpreterOptionsEnableCancellation(options, true) == 0) {
             interpreter = TfLiteInterpreterCreate(model, options);
@@ -71,6 +77,7 @@ struct FloatModel {
     ~FloatModel() {
         if (interpreter) TfLiteInterpreterDelete(interpreter);
         if (delegate) TfLiteXNNPackDelegateDelete(delegate);
+        if (warp) TfLiteOperatorDelete(warp);
         if (model) TfLiteModelDelete(model);
     }
 };

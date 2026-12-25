@@ -5,6 +5,11 @@
 
 // The LiteRT Android AAR exports the C API without its headers.
 extern "C" {
+struct TfLiteIntArray {
+    int size;
+    int data[];
+};
+TfLiteIntArray *TfLiteIntArrayCreate(int);
 struct TfLiteModel;
 struct TfLiteInterpreter;
 struct TfLiteInterpreterOptions;
@@ -25,6 +30,9 @@ TfLiteInterpreter *TfLiteInterpreterCreate(const TfLiteModel *, const TfLiteInte
 void TfLiteInterpreterDelete(TfLiteInterpreter *);
 TfLiteOperator *TfLiteOperatorCreate(int, const char *, int, void *);
 void TfLiteOperatorDelete(TfLiteOperator *);
+int TfLiteOperatorSetPrepareWithData(TfLiteOperator *, Callback);
+int TfLiteOpaqueContextResizeTensor(TfLiteOpaqueContext *, TfLiteOpaqueTensor *, TfLiteIntArray *);
+int TfLiteOpaqueTensorType(const TfLiteOpaqueTensor *);
 int TfLiteOperatorSetInvokeWithData(TfLiteOperator *, Callback);
 const TfLiteOpaqueTensor *TfLiteOpaqueNodeGetInput(const TfLiteOpaqueContext *, const TfLiteOpaqueNode *, int);
 TfLiteOpaqueTensor *TfLiteOpaqueNodeGetOutput(TfLiteOpaqueContext *, const TfLiteOpaqueNode *, int);
